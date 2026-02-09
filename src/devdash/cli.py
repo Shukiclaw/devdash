@@ -8,6 +8,7 @@ from rich.console import Console
 from rich.live import Live
 from rich.panel import Panel
 
+from . import __version__
 from .dashboard import Dashboard
 
 app = typer.Typer(
@@ -18,8 +19,15 @@ app = typer.Typer(
 console = Console()
 
 
+def version_callback(value: bool):
+    """Handle version flag."""
+    if value:
+        console.print(f"[bold blue]DevDash[/] version [green]{__version__}[/]")
+        raise typer.Exit()
+
+
 @app.command()
-def main(
+def run(
     watch: bool = typer.Option(
         False, "--watch", "-w",
         help="Refresh dashboard every N seconds"
@@ -42,7 +50,9 @@ def main(
     ),
     version: bool = typer.Option(
         False, "--version", "-v",
-        help="Show version information"
+        help="Show version information",
+        callback=version_callback,
+        is_eager=True,
     ),
 ) -> None:
     """DevDash - Developer Dashboard.
@@ -50,12 +60,6 @@ def main(
     A beautiful terminal dashboard showing git status, system resources,
     and project information. Run without arguments for full dashboard.
     """
-    from . import __version__
-    
-    if version:
-        console.print(f"[bold blue]DevDash[/] version [green]{__version__}[/]")
-        raise typer.Exit()
-    
     # Determine which sections to show
     sections = []
     if system_only:
@@ -74,7 +78,7 @@ def main(
             with Live(
                 dashboard.render(),
                 console=console,
-                refresh_per_second=1/interval,
+                refresh_per_second=1.0 / interval,
                 screen=False
             ) as live:
                 while True:
@@ -87,5 +91,6 @@ def main(
         console.print(dashboard.render())
 
 
-if __name__ == "__main__":
+def main():
+    """Entry point for the CLI."""
     app()

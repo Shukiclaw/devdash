@@ -3,6 +3,7 @@
 from datetime import datetime
 from typing import List
 
+from rich.box import ROUNDED
 from rich.console import Console, Group
 from rich.layout import Layout
 from rich.panel import Panel
@@ -78,7 +79,7 @@ class Dashboard:
         
         return Panel(
             text,
-            box="rounded",
+            box=ROUNDED,
             border_style="dim",
             padding=(0, 1),
         )
@@ -92,7 +93,7 @@ class Dashboard:
         ]
         return Panel(
             " | ".join(hints),
-            box="rounded",
+            box=ROUNDED,
             border_style="dim blue",
             padding=(0, 1),
         )
